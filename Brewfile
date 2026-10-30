@@ -18,7 +18,6 @@ brew 'poppler' # pdf
 brew 'ripgrep'
 brew 'StanMarek/tap/ghost-complete', trusted: true
 brew 'starship'
-brew 'tmux' # AI
 brew 'uv' # dev
 brew 'yt-dlp'
 
