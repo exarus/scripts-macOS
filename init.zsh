@@ -96,7 +96,10 @@ open -W /Applications/KekaExternalHelper.app
 brew uninstall --cask kekaexternalhelper
 
 # --- Battle.net (interactive) ---
-open /opt/homebrew/Caskroom/battle-net/latest/Battle.net-Setup.app
+if [[ -n "$HOMEBREW_DISTRACTIONS_HOME" ]]; then
+  # Choose "$HOMEBREW_DISTRACTIONS_HOME/Applications" in the installer.
+  open /opt/homebrew/Caskroom/battle-net/latest/Battle.net-Setup.app
+fi
 
 # --- GitHub CLI ---
 gh auth login

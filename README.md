@@ -29,6 +29,33 @@ fully configured one.
 
 ---
 
+## Optional distractions
+
+Steam, Battle.net, Discord, qBittorrent, WhatsApp, lc0, and Stockfish are opt-in. Set `HOMEBREW_DISTRACTIONS_HOME` to
+`/` for a global install or an absolute user home path for a personal install:
+
+The `HOMEBREW_` prefix keeps Homebrew's environment filtering from dropping it.
+
+```zsh
+brew bundle                             # skip distractions
+HOMEBREW_DISTRACTIONS_HOME=/ brew bundle          # /Applications
+HOMEBREW_DISTRACTIONS_HOME=/Users/idle brew bundle # /Users/idle/Applications
+```
+
+Unset or empty means skip; all other packages install normally. The chess
+engines lc0 and Stockfish install into the shared Homebrew prefix, regardless
+of the selected home directory. Steam, Discord,
+qBittorrent, and WhatsApp use the selected Applications directory. Battle.net uses an
+interactive installer: choose that destination manually. Export the variable
+before stepping through `init.zsh` to enable its Battle.net installer step too.
+The target account must already exist and its Applications directory must be
+writable by the account managing Homebrew.
+
+Changing this variable does not relocate existing installations. Use the same
+value for `brew bundle check` and `brew bundle cleanup`: with it unset, cleanup
+lists installed distractions as untracked. Review cleanup output before using
+`--force`; the known `mas` false positive must still be ignored.
+
 ## Manual configuration
 
 ### System Settings
@@ -104,7 +131,7 @@ fully configured one.
 Found by a Claude Code review of `init.zsh`, not yet applied.
 
 **Likely-breaking bugs**
-1. **oh-my-zsh install will hijack the script.** The official installer execs into a new interactive `zsh -l` shell at the end unless `RUNZSH=no` (and typically `CHSH=no KEEP_ZSHRC=yes`) is set. If this script is ever run top-to-bottom rather than pasted line-by-line, everything after the oh-my-zsh line (SSH key, chezmoi, ghost-complete, pnpm, iTerm schemes, Keka, Battle.net, `gh auth login`) never executes — you just land in a fresh nested shell.
+1. **oh-my-zsh install will hijack the script.** The official installer execs into a new interactive `zsh -l` shell at the end unless `RUNZSH=no` (and typically `CHSH=no KEEP_ZSHRC=yes`) is set. If this script is ever run top-to-bottom rather than pasted line-by-line, everything after the oh-my-zsh line (SSH key, chezmoi, pnpm, iTerm schemes, Keka, Battle.net, `gh auth login`) never executes — you just land in a fresh nested shell.
 2. **No `set -e`/`set -euo pipefail`.** Every command's failure is silently swallowed and the script marches on. Given this pipeline writes a signing/auth SSH key and then immediately does a `git`-over-SSH clone with it, a quiet failure early on (bad Bitwarden item, network blip) turns into a confusing failure several steps later instead of stopping where the real problem is.
 
 **Working-directory / path fragility**
@@ -123,8 +150,7 @@ Found by a Claude Code review of `init.zsh`, not yet applied.
 **Lower-priority / stylistic**
 10. Mixed interpreters for the two installer one-liners (`/bin/bash -c` for Homebrew, `sh -c` for oh-my-zsh) vs. the `#!/bin/zsh` shebang — harmless but inconsistent.
 11. No idempotency guard on the Homebrew install itself (`command -v brew` check) — harmless on a truly fresh Mac, but means the script can't be safely re-run partway through without re-triggering the installer.
-12. `ghost-complete install` may need Accessibility/Input Monitoring permissions granted manually (typical for text-expansion tools) — if so, that's currently undocumented in the "Manual configuration" section above.
-13. No section banners/echoes (`==> doing X`) — if the intent really is "run this file straight through" rather than "paste block by block" (this doc says "step through interactively," which is a bit ambiguous given the file is executable with a shebang), some visible progress markers would make failures easier to locate.
+12. No section banners/echoes (`==> doing X`) — if the intent really is "run this file straight through" rather than "paste block by block" (this doc says "step through interactively," which is a bit ambiguous given the file is executable with a shebang), some visible progress markers would make failures easier to locate.
 
 The single highest-impact one is #1 (oh-my-zsh's `RUNZSH` behavior), since it silently truncates every run of the script as currently written.
 
@@ -143,6 +169,7 @@ brew 'rsync'
 
 cask 'android-platform-tools'
 cask 'balenaetcher'
+cask 'blender' # dev
 cask 'bluestacks' # gaming
 cask 'background-music'
 cask 'crossover' # gaming
@@ -154,12 +181,25 @@ cask 'monitorcontrol'
 cask 'grishka/grishka/neardrop'
 cask 'parsec'
 cask 'postman'
+cask 'rustdesk'
 cask 'slack'
+cask 'superwhisper' # AI
 cask 'tradingview'
 
 mas 'MEGA VPN', id: 6456784858
 mas 'Windows App', id: 1295203466
 ```
+
+</details>
+
+<details>
+<summary><strong>🗄️ History — opt-in distractions (2026-10-29)</strong></summary>
+
+Steam, Battle.net, Discord, qBittorrent, WhatsApp, lc0, and Stockfish now require `HOMEBREW_DISTRACTIONS_HOME`, keeping
+fresh productive setups free of these apps by default. The variable selects
+global or per-user app placement without hardcoding an account name;
+Battle.net's destination remains an interactive choice. Existing installations
+are unchanged. Bundle cleanup must use the same opt-in value.
 
 </details>
 
@@ -234,51 +274,6 @@ logs to `~/.local/share/scheduled-tasks/sysup.log`.
 </details>
 
 <details>
-<summary><strong>🗄️ History — Brewfile reconciled with installed apps (2026-09)</strong></summary>
-
-Added the `adguard`, `anydesk` and `google-chrome` casks and the `maven` and
-`openjdk@21` formulae, which were installed but untracked, so a fresh Mac set
-up from this repo gets them. Removed the `comet` cask, so fresh setups no
-longer install it. Chrome is now the default browser in the manual setup step.
-
-`mas` is deliberately not listed: `brew bundle` installs the `mas` CLI itself
-because the Brewfile has `mas` entries (App Store IDs; needs an App Store
-sign-in). `brew bundle cleanup` still reports it as untracked — don't run it
-with `--force`, or it would uninstall `mas`.
-
-</details>
-
-<details>
-<summary><strong>🗄️ History — claude-code tracks Anthropic's `latest` release channel (2026-09)</strong></summary>
-
-Hit a stale-version bug where `claude` didn't pick up `AGENTS.md` support —
-the Homebrew cask was several releases behind. Anthropic publishes two
-release channels for the Claude Code binary
-(`downloads.claude.ai/claude-code-releases/stable` vs. `.../latest`), and
-Homebrew ships both as separate cask tokens with `conflicts_with` between
-them: `claude-code` tracks `stable`, `claude-code@latest` tracks `latest`.
-Switched the Brewfile entry from `claude-code` to `claude-code@latest` to get
-new releases as soon as Anthropic cuts them instead of whenever they promote
-to stable.
-
-Checked whether the same applies to the other AI tools in the Brewfile
-(`claude`, `chatgpt`, `codex`, `google-gemini`, `antigravity`,
-`antigravity-cli`, `muse`, `muse-code`, `mistral-vibe`): none of them ship an
-equivalent `@latest`/`@nightly` cask token in `homebrew-cask`. `claude`,
-`chatgpt`, `google-gemini`, `antigravity`, `antigravity-cli`, and `muse` are
-all Homebrew-`auto_updates` apps — they self-update to the actual latest
-release in the background regardless of what version Homebrew last
-installed, so there's no freshness gap to close for them. `muse-code` (Meta's
-CLI coding agent, `dev.meta.ai`) checks a `muse-stable` channel via
-`api.meta.ai`; there's also a `muse-canary` channel, but as of this check it
-resolves to an *older* build than stable, so unlike Anthropic's split it's
-not a faster stream and wasn't worth switching to. `codex` and `mistral-vibe`
-(formula) do not self-update and have no faster channel to opt into; staying
-current on those just means running `brew upgrade` reasonably often.
-
-</details>
-
-<details>
 <summary><strong>🗄️ History — init.zsh no longer trusts the Bitwarden CLI blindly (2026-09)</strong></summary>
 
 `init.zsh` used to restore the SSH key with a bare pipeline:
@@ -306,45 +301,6 @@ does not start with `-----BEGIN OPENSSH PRIVATE KEY-----`. It writes under
 when the file is pasted into a live session instead of executed. Verified
 against stubbed logged-out / locked / error-payload / wrong-value cases: all
 four leave an existing key untouched, and the happy path writes mode `0600`.
-
-</details>
-
-<details>
-<summary><strong>🗄️ History — ghost-complete is a PTY proxy, not a shell plugin (2026-09)</strong></summary>
-
-`ghost-complete` (Brewfile, `StanMarek/tap`) does more than source a script.
-`ghost-complete install` puts a block at the *top* of `~/.zshrc` that sources
-`~/.config/ghost-complete/shell/init.zsh`, which runs `exec ghost-complete`
-whenever `TERM_PROGRAM` names a supported terminal — iTerm2 included. So on a
-machine set up from this repo, every interactive shell runs inside a second
-pty, with the binary sitting between the terminal and zsh. That is why `ps`
-shows dozens of `ghost-complete` processes, one per session.
-
-Worth remembering when debugging anything at the terminal-protocol layer: key
-encodings, escape sequences, mouse reporting, bracketed paste. The proxy parses
-input and re-emits it, so what a program receives is not necessarily what the
-terminal sent.
-
-It already cost one debugging session. Arrow keys in application-cursor mode
-(DECCKM, `\e[?1h`) were reaching programs as `ESC [ B` instead of `ESC O B`,
-because the proxy decoded the SS3 and CSI arrow forms to the same internal event
-and could only re-emit the CSI one. From inside the proxy this is
-indistinguishable from the terminal ignoring DECCKM — the terminal's mode state
-and its DECRQM replies are all correct, and only the bytes reaching the program
-are wrong. It was filed against iTerm2 as
-[gnachman/iterm2#12939](https://gitlab.com/gnachman/iterm2/-/work_items/12939);
-iTerm2 was correct the whole time. Fix submitted upstream as
-[StanMarek/ghost-complete#173](https://github.com/StanMarek/ghost-complete/pull/173).
-
-To take the proxy out of the picture while debugging, start a shell that never
-reads `~/.zshrc`:
-
-```zsh
-/bin/zsh -f
-```
-
-Then compare against a normal shell. If the two disagree about bytes, the proxy
-is in the path.
 
 </details>
 

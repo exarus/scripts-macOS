@@ -1,6 +1,3 @@
-tap 'StanMarek/tap'
-tap 'thedavidweng/unsigned-tap' # unsigned casks Homebrew disabled; see README history
-
 brew 'bat'
 brew 'bitwarden-cli'
 brew 'chezmoi'
@@ -14,26 +11,25 @@ brew 'maven' # dev
 brew 'openjdk' # dev
 brew 'pnpm' # dev
 brew 'openai-whisper'
-brew 'poppler' # pdf
+brew 'pandoc' # docs, AI
+brew 'poppler' # docs, AI
 brew 'ripgrep'
 brew 'StanMarek/tap/ghost-complete', trusted: true
 brew 'starship'
+brew 'typst'  # docs, AI
 brew 'uv' # dev
 brew 'yt-dlp'
 
 cask 'adguard'
 cask 'android-file-transfer'
 cask 'anydesk'
-cask 'battle-net' # gaming
 cask 'bitwarden'
-# cask 'blender' # dev
 cask 'calibre'
 cask 'chatgpt' # AI
 cask 'clearvpn'
 cask 'claude' # AI
 cask 'claude-code@latest' # AI
 cask 'codex' # AI
-cask 'discord'
 cask 'docker-desktop' # dev
 cask 'firefox' # dev
 cask 'font-maple-mono-nf'
@@ -42,20 +38,28 @@ cask 'google-chrome'
 cask 'iterm2'
 cask 'jetbrains-toolbox' # adds shell scripts
 cask 'keka'
-cask 'libreoffice'
+cask 'libreoffice' # docs, AI
 cask 'megasync'
 cask 'microsoft-teams' # work
 cask 'muse-code' # AI
 cask 'obs'
 cask 'obsidian'
-cask 'thedavidweng/unsigned-tap/qbittorrent'
 cask 'raycast'
 cask 'readdle-spark'
-cask 'rustdesk'
-cask 'steam' # gaming
-# cask 'superwhisper' # AI
 cask 'telegram'
 cask 'ticktick'
 cask 'vlc'
-cask 'whatsapp'
 cask 'zoom' # work
+
+# Opt in with HOMEBREW_DISTRACTIONS_HOME=/ (global) or a user's home directory.
+distractions_home = ENV['HOMEBREW_DISTRACTIONS_HOME']
+if distractions_home && !distractions_home.empty?
+  brew 'lc0' # gaming
+  brew 'stockfish' # gaming
+
+  cask 'battle-net' # gaming; choose the destination in its interactive installer
+  cask 'discord', args: { appdir: "#{distractions_home}/Applications" }
+  cask 'steam', args: { appdir: "#{distractions_home}/Applications" } # gaming
+  cask 'thedavidweng/unsigned-tap/qbittorrent', trusted: true, args: { appdir: "#{distractions_home}/Applications" }
+  cask 'whatsapp', args: { appdir: "#{distractions_home}/Applications" }
+end
