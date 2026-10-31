@@ -16,6 +16,7 @@ brew 'poppler' # docs, AI
 brew 'ripgrep'
 brew 'StanMarek/tap/ghost-complete', trusted: true
 brew 'starship'
+brew 'tailscale'
 brew 'typst'  # docs, AI
 brew 'uv' # dev
 brew 'yt-dlp'
