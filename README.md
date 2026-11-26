@@ -31,7 +31,7 @@ fully configured one.
 
 ## Optional distractions
 
-Steam, Battle.net, Discord, qBittorrent, WhatsApp, lc0, and Stockfish are opt-in. Set `HOMEBREW_DISTRACTIONS_HOME` to
+Steam, Battle.net, CrossOver, Discord, qBittorrent, WhatsApp, lc0, and Stockfish are opt-in. Set `HOMEBREW_DISTRACTIONS_HOME` to
 `/` for a global install or an absolute user home path for a personal install:
 
 The `HOMEBREW_` prefix keeps Homebrew's environment filtering from dropping it.
@@ -44,7 +44,7 @@ HOMEBREW_DISTRACTIONS_HOME=/Users/idle brew bundle # /Users/idle/Applications
 
 Unset or empty means skip; all other packages install normally. The chess
 engines lc0 and Stockfish install into the shared Homebrew prefix, regardless
-of the selected home directory. Steam, Discord,
+of the selected home directory. Steam, CrossOver, Discord,
 qBittorrent, and WhatsApp use the selected Applications directory. Battle.net uses an
 interactive installer: choose that destination manually. Export the variable
 before stepping through `init.zsh` to enable its Battle.net installer step too.
@@ -172,7 +172,6 @@ cask 'balenaetcher'
 cask 'blender' # dev
 cask 'bluestacks' # gaming
 cask 'background-music'
-cask 'crossover' # gaming
 cask 'figma'
 cask 'handbrake-app'
 cask 'jordanbaird-ice'
@@ -189,6 +188,15 @@ cask 'tradingview'
 mas 'MEGA VPN', id: 6456784858
 mas 'Windows App', id: 1295203466
 ```
+
+</details>
+
+<details>
+<summary><strong>🗄️ History — Tailscale standalone app (2026-11-26)</strong></summary>
+
+The Brewfile tracks the standalone Tailscale app already installed on this Mac.
+On a fresh Mac, open Tailscale and follow its prompts to approve the system
+extension, configure the VPN, and sign in.
 
 </details>
 

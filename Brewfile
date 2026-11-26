@@ -16,7 +16,6 @@ brew 'poppler' # docs, AI
 brew 'ripgrep'
 brew 'StanMarek/tap/ghost-complete', trusted: true
 brew 'starship'
-brew 'tailscale'
 brew 'typst'  # docs, AI
 brew 'uv' # dev
 brew 'yt-dlp'
@@ -47,9 +46,11 @@ cask 'obs'
 cask 'obsidian'
 cask 'raycast'
 cask 'readdle-spark'
+cask 'tailscale-app'
 cask 'telegram'
 cask 'ticktick'
 cask 'vlc'
+cask 'vorssaint'
 cask 'zoom' # work
 
 # Opt in with HOMEBREW_DISTRACTIONS_HOME=/ (global) or a user's home directory.
@@ -59,6 +60,7 @@ if distractions_home && !distractions_home.empty?
   brew 'stockfish' # gaming
 
   cask 'battle-net' # gaming; choose the destination in its interactive installer
+  cask 'crossover', args: { appdir: "#{distractions_home}/Applications" } # gaming
   cask 'discord', args: { appdir: "#{distractions_home}/Applications" }
   cask 'steam', args: { appdir: "#{distractions_home}/Applications" } # gaming
   cask 'thedavidweng/unsigned-tap/qbittorrent', trusted: true, args: { appdir: "#{distractions_home}/Applications" }
